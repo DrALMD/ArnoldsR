@@ -1,0 +1,116 @@
+---
+title: "How to use R function f_HI_stats"
+author: "Arnold Dekkers"
+date: "September 4, 2017"
+output: html_notebook
+---
+```{r rmarkdownCall, echo=F, eval=F}
+.RpathAD <- "R:/IVO/Afd SIM/SIMHOME/DekkersA/Eclipse/ArnoldR/ArnoldR/Rmd/"
+rmarkdown::render(paste(.RpathAD,"Explanation_f_HI_stats.Rmd",sep=""))
+```
+```{r, "startup ArnoldR and load example"}
+library(ArnoldR)
+data("example_f_HI_stats",package="ArnoldR")
+```
+## Introduction
+With SPADE we characterise the habitual (usual) intake distribution by a number 
+of percentiles and the arithmetic mean (AM). For the use of the EAR, the 
+*gezondheidsraad* put a condition on the coefficient of variation (CV), where
+the CV is defined as the standard deviation (SD) divided by the mean AM.
+The question of the *gezondheidsraad* to the RIVM (Janneke V.) is can we
+check the assumption on the CV.
+This note describes how to install and use the dedicated R function 
+called **f_HI_stats**, to do the job based on the SPADE output tables, saved
+in csv or Excel format. 
+This function is written for the estimation of the mean and standard deviation 
+of a habitual intake distribution,in case only percentiles are available, and
+if available gives also the by SPADE estimated AM. The calculations are carried
+out for all age classes available in the output. 
+The function is made in such a way, that the user can select with a browser
+an csv or Excel file a SPADE output table. This table may also contain output
+of the comparison with thresholds, like the *EAR* or the *UL*. 
+
+## Calculation
+The estimator for the mean is a weighted mean of the percentiles and the 
+weights are the differences between the corresponding differences.
+The formula for the estimator for the mean is the sum of the percentiles 
+weighted by the difference between the corresponding probability and the one 
+before. The function orders the percentiles automatically. 
+ 
+In the next table, the corresponding probabilities and weights are given with 
+the percentiles values
+
+names     | p01  | p02  | p03   | p04   | p05  | p06  |  p07  | p08   | p09   | p10   | p11    |  p12   | p13  |
+----------|------|------|-------|-------|------|------|-------|-------|-------|-------|--------|--------|------|
+p         | 0.01 | 0.02 | 0.025 | 0.03  | 0.04 | 0.05 |  0.50 |  0.95 |  0.96 |  0.97 |  0.975 |  0.98  |  0.99
+weights   | 0.01 | 0.01 | 0.005 | 0.005 | 0.01 | 0.01 |  0.45 |  0.45 |  0.01 |  0.01 |  0.005 |  0.005 |  0.02
+perc_val  | 1    | 2    | 2.5   | 3     | 4    | 5    | 50    | 95    | 96    | 97    | 97.5   | 98     | 99
+
+The estimator for the mean is AM = sum (weights *x* perc_val).
+
+The estimator for the SD is SD = sqrt (sum(weights *x* (perc_val-AM)^2))
+
+
+The estimated values for AM and SD are respectively **71.285** and **23.142**. It is clear that the estimations will be more precisely if there are more percentiles availble. If a habituall intake distribution would be normally distributed the calculations are even more simple, but this is only usefull in exeptional cases w.r.t. to nutrition.
+
+## Installation of the function
+1. First, save the script file *f_HI_stats.R*. 
+As example save the file in folder ** N:/temp**.
+
+2. Next, open RStudio in he folder where you like to work.
+
+3. Next, load the script file into R by typing 
+**source("N:/temp/f_HI_stats.R")**.
+
+4. If no messages are given, save the function for new sessions by typing 
+**save.image()**.
+
+```{r, "arguments of f_HI_stats"}
+args(f_HI_stats)
+```
+If the first argument has the default value **NULL**, a browser will popup and the user has to choose an SPADE output file in Excel or csv. Default number of digits (digits = 3) is thus equal to 3, which can be changed by the user. The **NULL** in the output means that the function does not return an R object. Indeed, the output is a print on the screen.
+
+The above example is availabe as a text file called **example_f_HI_stats.txt**. If this file is saved on the same place **N:/temp**, is the import is simply **example <- read.table("N:/temp/example_f_HI_stats.txt", header = T, dec = ".", sep = ";")**.
+Now **f_HI_stats** can be tested with the next command. In this case no browser pops up since the data is already provided.
+
+```{r "use example"}
+f_HI_stats(data=example_f_HI_stats)
+```
+
+
+## Use of the function
+The function can now be used interactively by typing **f_HI_stats**. 
+A browser window should pop up, and you have to select an Excel or an csv file, 
+which contains the usual output table of at least one habitual intake 
+distribution. Note that the first line of the csv-file contains in the first
+cel sep=";", and so the first line is skipped by **f_HI_stats().
+
+Only the first row of the table will be used and the output will be printed
+ on the screen.
+
+The next lines show how to use this function with SPADE.RIVM version *3.1*.
+```{r "Example SPADE with EAR", results='hide', messages=FALSE, eval=FALSE, warnings=F}
+library(SPADE.RIVM)
+
+data("DNFCS")
+data("population2008")
+data("EAR.men")
+
+f.spade(folate~fp(age), "no.if", DNFCS, 19, 69, "male", 
+  age.classes=c(18,30,50,69), dt.pop=population2008,  EAR.names="EAR.men", 
+  verbose=F, prb=sort(c(0.025,0.0975,seq(0.01,by=0.01,to=0.99))))
+f_HI_stats()
+
+f.spade(folate~fp(age), "no.if", DNFCS, 19, 69, "male", age.classes=c(18,69), 
+dt.pop=population2008, EAR.names="EAR.men", verbose=F, 
+  output.name="only_5_percentiles")
+f_HI_stats()
+```
+
+## Conclusion
+This function will give insight in the coefficient of variation of the 
+estimated habitual intake distributions. 
+If the results with this function are satisfying, and if SPADE.RIVM will
+report in some way about hundred of percentils, one can think of put this
+assumption check in the SPADE results, when an EAR threshold is used. 
+
