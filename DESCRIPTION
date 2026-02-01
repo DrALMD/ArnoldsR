@@ -1,12 +1,12 @@
 Package: ArnoldsR
 Type: Package
 Title: Container with smart R functions of Arnold
-Version: 0.1.05
-Date: 2023-11-17
+Version: 0.1.06
+Date: 2026-02-01
 Author: Arnold Dekkers
 Maintainer: Arnold Dekkers <Arnold.Dekkers@rivm.nl>
 Description: Smart R functions of Arnold
-Depends: R (>= 4.3.1)
+Depends: R (>= 4.5.2)
 License: GPL-2
 Encoding: UTF-8
 ByteCompile: true

@@ -5,7 +5,7 @@
 #' @return print some output in Rmd file
 #' 
 #' @examples 
-#' 
+#' to be made
 #' @export
 
 
